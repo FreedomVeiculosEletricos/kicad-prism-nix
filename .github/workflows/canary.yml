@@ -57,7 +57,7 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Push the new pin for Garnix
+      - name: Push the new pin for CI
         id: push
         if: steps.bump.outputs.changed == 'true'
         run: |
@@ -70,7 +70,7 @@ jobs:
           git push --force origin HEAD:refs/heads/canary
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - uses: ./.github/actions/await-garnix
+      - uses: ./.github/actions/await-ci
         if: steps.bump.outputs.changed == 'true'
         with:
           sha: ${{ steps.push.outputs.sha }}

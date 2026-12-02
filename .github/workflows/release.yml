@@ -101,7 +101,7 @@ jobs:
           ref: ${{ steps.plan.outputs.upstream_tag }}
           upstream: ${{ env.UPSTREAM }}
 
-      - name: Push the pin for Garnix
+      - name: Push the pin for CI
         id: push
         if: steps.plan.outputs.skip == 'false'
         env:
@@ -117,8 +117,8 @@ jobs:
           git push --force origin "HEAD:refs/heads/release/${TAG}"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - uses: ./.github/actions/await-garnix
-        id: garnix
+      - uses: ./.github/actions/await-ci
+        id: ci
         if: steps.plan.outputs.skip == 'false'
         with:
           sha: ${{ steps.push.outputs.sha }}
@@ -129,7 +129,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.plan.outputs.tag }}
           UPSTREAM_TAG: ${{ steps.plan.outputs.upstream_tag }}
-          BUILD: ${{ steps.garnix.outputs.url }}
+          BUILD: ${{ steps.ci.outputs.url }}
         run: |
           set -euo pipefail
 
@@ -137,7 +137,7 @@ jobs:
           git push origin "refs/tags/${TAG}"
 
           cat > notes.md <<NOTES
-          Packaging of upstream [\`${UPSTREAM_TAG}\`](https://github.com/${UPSTREAM}/releases/tag/${UPSTREAM_TAG}), [built green on Garnix](${BUILD}).
+          Packaging of upstream [\`${UPSTREAM_TAG}\`](https://github.com/${UPSTREAM}/releases/tag/${UPSTREAM_TAG}), [built green on nixbot](${BUILD}).
           NOTES
 
           gh release create "$TAG" --verify-tag --latest \

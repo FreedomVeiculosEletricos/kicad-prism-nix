@@ -1,5 +1,5 @@
 name: Set up Nix
-description: Installs Nix, enough to edit flake inputs; builds happen on Garnix.
+description: Installs Nix, enough to edit flake inputs; builds happen on nixbot.
 
 runs:
   using: composite

@@ -1,9 +1,9 @@
-name: Await Garnix
-description: Waits for Garnix to finish building a commit and fails unless it went green.
+name: Await CI
+description: Waits for nixbot to finish building a commit and fails unless it went green.
 
 inputs:
   sha:
-    description: Commit Garnix is building.
+    description: Commit nixbot is building.
     required: true
   timeout-minutes:
     description: How long to wait before giving up.
@@ -12,13 +12,13 @@ inputs:
 
 outputs:
   url:
-    description: Link to the Garnix result.
+    description: Link to the nixbot result.
     value: ${{ steps.await.outputs.url }}
 
 runs:
   using: composite
   steps:
-    - name: Await Garnix on ${{ inputs.sha }}
+    - name: Await nixbot on ${{ inputs.sha }}
       id: await
       shell: bash
       env:
@@ -31,22 +31,21 @@ runs:
         deadline=$(( $(date +%s) + TIMEOUT * 60 ))
 
         while :; do
-          result=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?check_name=All%20Garnix%20checks" \
-                     --jq '[.check_runs[] | select(.app.slug == "garnix-o-s-systems")] | .[0] // empty
-                           | "\(.status) \(.conclusion // "-") \(.html_url)"')
+          result=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?check_name=nixbot%2Fnix-build" \
+                     --jq '.check_runs[0] // empty | "\(.status) \(.conclusion // "-") \(.html_url)"')
 
           if [ -n "$result" ]; then
             read -r status conclusion url <<<"$result"
             if [ "$status" = completed ]; then
               echo "url=${url}" >> "$GITHUB_OUTPUT"
-              echo "Garnix finished ${SHA} with ${conclusion}: ${url}" >> "$GITHUB_STEP_SUMMARY"
+              echo "nixbot finished ${SHA} with ${conclusion}: ${url}" >> "$GITHUB_STEP_SUMMARY"
               [ "$conclusion" = success ]
               exit
             fi
           fi
 
           if [ "$(date +%s)" -ge "$deadline" ]; then
-            echo "Garnix did not finish ${SHA} within ${TIMEOUT} minutes." >&2
+            echo "nixbot did not finish ${SHA} within ${TIMEOUT} minutes." >&2
             exit 1
           fi
 

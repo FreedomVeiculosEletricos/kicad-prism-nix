@@ -82,15 +82,15 @@ something nobody tried.
 
 ## How versions get here
 
-Everything is built on [Garnix](https://garnix.infra.ossystems.io/). It builds the flake's
+Everything is built on [nixbot](https://nixbot.freedom.ind.br/). It builds the flake's
 checks, which cover every package and the dev shell.
 
 Once a week we pull Prism's newest development code and push it to a `canary`
-branch. If Garnix builds it, `main` moves forward; if it doesn't, `main` stays
+branch. If nixbot builds it, `main` moves forward; if it doesn't, `main` stays
 where it was until someone looks.
 
 Twice a day we check whether Prism has published a release. When they do, we
-pin it on a `release/<tag>` branch and wait for Garnix. Only a green build gets
+pin it on a `release/<tag>` branch and wait for nixbot. Only a green build gets
 tagged here and published as a GitHub release.
 
 So every release you can pin to has been built, and `main` never advances past
