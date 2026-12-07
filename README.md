@@ -38,6 +38,7 @@ packages.x86_64-linux.kicad-prism            the API server and its workers
                      .ecad-renderer          ECAD Viewer's symbol, footprint and board renderer
                      .prism-kicad            the native KiCad parser and design-bundle CLI
                      .geometer               the geometry runtime prism-kicad launches
+                     .kicad-remote-symbols   KiCad for desktops, with Remote Symbols fixed to work with Prism
 
 nixosModules.default   services.kicad-prism
 overlays.default       all of the above, as a nixpkgs overlay
@@ -62,6 +63,29 @@ Secrets such as `SESSION_SECRET` and `OIDC_CLIENT_SECRET` go in
 `environmentFile`, never in `settings`, which ends up in the Nix store. To use
 an external database, set `database.createLocally = false` and put the full
 `PRISM_DATABASE_URL` in the same file.
+
+### KiCad on the desktop
+
+On Linux, KiCad 10's Remote Symbols panel starts without a session every time
+the schematic editor opens. The Prism panel can still browse the catalog, but
+placing a part fails with "Cannot place: no session or component" until the
+panel is reloaded, and KiCad may show "Error running JavaScript: TypeError:
+undefined is not an object (evaluating 'window.kiclient.postMessage')".
+
+`kicad-remote-symbols` is nixpkgs' KiCad with a patch for that. Install it on
+the machines that use Prism, taking it from this flake's `packages` so it comes
+prebuilt:
+
+```nix
+{ inputs, ... }:
+{
+  environment.systemPackages = [
+    inputs.kicad-prism.packages.x86_64-linux.kicad-remote-symbols
+  ];
+}
+```
+
+The server doesn't need it: it only runs `kicad-cli`, and keeps nixpkgs' KiCad.
 
 ### Trying a different version of Prism
 
@@ -117,6 +141,12 @@ deselected in `nix/packages/kicad-prism/package.nix`.
 
 Fixes to Prism itself go in `upstreamPatches` in `nix/overlay.nix`. Drop each
 one as soon as the pinned upstream carries it.
+
+The KiCad patch is `nix/packages/kicad-remote-symbols/remote-symbol-handshake.patch`,
+written against the KiCad in this flake's `nixpkgs`. If a `nixpkgs` update brings
+a KiCad it no longer applies to, refresh it there. Drop the package once KiCad's
+`PANEL_REMOTE_SYMBOL::onWebViewLoaded` starts a session on every provider page
+that loads instead of only the first load event after `loadProvider()`.
 
 `nixpkgs` is only ever moved by hand, so that a failed weekly build can only
 mean Prism changed:

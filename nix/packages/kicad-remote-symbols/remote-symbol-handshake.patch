@@ -1,0 +1,94 @@
+Start a remote symbol session on every provider page that finishes loading
+
+PANEL_REMOTE_SYMBOL armed a one-shot flag in loadProvider() and spent it on
+the first wxEVT_WEBVIEW_LOADED it received. On GTK, wxWebView is created
+with an empty URL, and the LOADED event of that initial about:blank page
+arrives after loadProvider() has already requested the provider panel. The
+handshake ran in about:blank and failed with "TypeError: undefined is not
+an object (evaluating 'window.kiclient.postMessage')". The provider panel
+that loaded next never received NEW_SESSION, so it could not place anything
+until the panel was reloaded. A page the provider navigated to afterwards
+never received one either.
+
+Start a session whenever a page on the origin of the provider's panel_url
+finishes loading, checking the origin again when the deferred handshake
+runs, and coalesce repeated LOADED events into one handshake. Skip delivery
+to a page without window.kiclient instead of throwing.
+
+--- a/eeschema/widgets/panel_remote_symbol.cpp
++++ b/eeschema/widgets/panel_remote_symbol.cpp
+@@ -405,7 +405,6 @@
+     m_selectedProviderIndex = aIndex;
+     m_selectedProviderMetadata = metadata;
+     m_hasSelectedProviderMetadata = true;
+-    m_pendingHandshake = true;
+ 
+     if( EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+         settings->m_RemoteSymbol.last_used_provider_id = m_providerEntries[aIndex].provider_id;
+@@ -422,8 +421,6 @@
+     if( !m_webView )
+         return;
+ 
+-    m_pendingHandshake = true;
+-
+     if( !aAccessToken.IsEmpty() && !aMetadata.session_bootstrap_url.IsEmpty() )
+     {
+         bootstrapAuthenticatedSession( aMetadata, aAccessToken );
+@@ -472,23 +469,37 @@
+ }
+ 
+ 
++static bool isSameOrigin( const wxString& aUrl, const wxString& aReferenceUrl )
++{
++    const wxString origin = NormalizedUrlOrigin( aUrl );
++
++    return !origin.IsEmpty() && origin == NormalizedUrlOrigin( aReferenceUrl );
++}
++
++
+ void PANEL_REMOTE_SYMBOL::onWebViewLoaded( wxWebViewEvent& aEvent )
+ {
+-    if( m_pendingHandshake )
++    aEvent.Skip();
++
++    if( m_pendingHandshake || !m_hasSelectedProviderMetadata
++        || !isSameOrigin( aEvent.GetURL(), m_selectedProviderMetadata.panel_url ) )
+     {
+-        const wxString url = aEvent.GetURL();
++        return;
++    }
+ 
+-        if( !url.StartsWith( wxS( "file://" ) ) )
++    m_pendingHandshake = true;
++
++    CallAfter( [this]()
++    {
++        m_pendingHandshake = false;
++        wxWebView* browser = m_webView ? m_webView->GetWebView() : nullptr;
++
++        if( browser && m_hasSelectedProviderMetadata
++            && isSameOrigin( browser->GetCurrentURL(), m_selectedProviderMetadata.panel_url ) )
+         {
+-            CallAfter( [this]()
+-            {
+-                m_pendingHandshake = false;
+-                beginSessionHandshake();
+-            } );
++            beginSessionHandshake();
+         }
+-    }
+-
+-    aEvent.Skip();
++    } );
+ }
+ 
+ 
+@@ -513,7 +524,7 @@
+     if( !m_webView )
+         return;
+ 
+-    const wxString script = wxString::Format( wxS( "window.kiclient.postMessage('%s');" ),
++    const wxString script = wxString::Format( wxS( "window.kiclient?.postMessage?.('%s');" ),
+                                               sanitizeForScript( aEnvelope.dump() ) );
+     m_webView->RunScriptAsync( script );
+ }
