@@ -144,6 +144,7 @@ python312Packages.buildPythonApplication {
       PATH=${toolchainPath} \
       PYTHONPATH="${makePythonPath (dependencies ++ testDependencies)}" \
       AUTH_ENABLED=false \
+      DEV_GUEST_ROLE=admin \
         ${python.interpreter} -m pytest -p no:cacheprovider -q \
           --deselect tests/test_job_outcomes.py::ReleaseBuildRowFencingTests \
           --deselect tests/test_token_issuer_scopes.py::ServiceClientTokenTests \
