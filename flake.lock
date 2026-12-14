@@ -83,16 +83,16 @@
     "kicad-prism": {
       "flake": false,
       "locked": {
-        "lastModified": 1796519518,
-        "narHash": "sha256-9PEfmVy07dj9DZvA/rs5oy9UhJ0r4PIlHIORo2pll0o=",
+        "lastModified": 1797164126,
+        "narHash": "sha256-+gGoM15GxSmrZzosvU3bOQqSSRRFFPriRbeszo2KB7U=",
         "owner": "krishna-swaroop",
         "repo": "KiCAD-Prism",
-        "rev": "d8a80d3eeaf1e9cc315aeb8866636b15bacee4db",
+        "rev": "121f6c9c166e5011cf5dfcef8f15f93f90fa2d30",
         "type": "github"
       },
       "original": {
         "owner": "krishna-swaroop",
-        "ref": "dev",
+        "ref": "v5.4.0-alpha",
         "repo": "KiCAD-Prism",
         "type": "github"
       }
