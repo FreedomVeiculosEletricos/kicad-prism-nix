@@ -17,7 +17,31 @@ let
       ;
   };
 
-  upstreamPatches = [ ];
+  pendingUpstreamFixes = [
+    {
+      name = "catalog-editable-component-name.patch";
+      url = "https://github.com/FreedomVeiculosEletricos/KiCAD-Prism/commit/c0c53ca0e3b64f0b6dc5704d9581e2e856abbdc0.patch";
+      hash = "sha256-bXaITr6w9Yb0wgyUk0xA0k5ZcKaFTWDj0N4AtKz6aGo=";
+      frontendHash = "sha256-ZhiLV0+1eZfgh2l8UtOQ+EKolimx43rvDOWjZ9MEOzs=";
+    }
+    {
+      name = "catalog-recreate-deleted-component.patch";
+      url = "https://github.com/FreedomVeiculosEletricos/KiCAD-Prism/commit/9f7d0c3cfd7dfe31c012b0bcfad8994a2a41e3cb.patch";
+      hash = "sha256-qdk4zwh2v6ytb2H88pVNS02XwIp8zT9VGwuHm+0mxzM=";
+      frontendHash = "sha256-MasJOAjxp2Ex7m9nw2gozCbfE5cTWGE5yQHsqwxl8NM=";
+    }
+  ];
+
+  upstreamPatches = map (fix: final.fetchpatch { inherit (fix) hash name url; }) pendingUpstreamFixes;
+
+  frontendPatches = map (
+    fix:
+    final.fetchpatch {
+      inherit (fix) name url;
+      relative = "frontend";
+      hash = fix.frontendHash;
+    }
+  ) pendingUpstreamFixes;
 in
 {
   pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
@@ -47,7 +71,7 @@ in
   };
 
   kicad-prism-frontend = final.callPackage ./packages/kicad-prism-frontend/package.nix {
-    inherit sources;
+    inherit frontendPatches sources;
   };
 
   kicad-prism-viewer = final.callPackage ./packages/kicad-prism-viewer/package.nix {

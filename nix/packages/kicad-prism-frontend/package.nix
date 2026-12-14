@@ -2,6 +2,7 @@
   lib,
   buildNpmPackage,
   ecad-renderer,
+  frontendPatches,
   importNpmLock,
   kicad-prism-viewer,
   sources,
@@ -12,6 +13,8 @@ buildNpmPackage (finalAttrs: {
   version = sources.version;
 
   src = sources.kicad-prism-frontend;
+
+  patches = frontendPatches;
 
   postUnpack = ''
     for path in backend/tests/fixtures fixtures native/contracts; do
