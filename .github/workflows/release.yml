@@ -113,7 +113,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git commit -m "chore(release): pin upstream to ${UPSTREAM_TAG}" flake.nix flake.lock
+          echo "${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}" > .release-attempt
+          git add .release-attempt
+          git commit -m "chore(release): pin upstream to ${UPSTREAM_TAG}" flake.nix flake.lock .release-attempt
           git push --force origin "HEAD:refs/heads/release/${TAG}"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
