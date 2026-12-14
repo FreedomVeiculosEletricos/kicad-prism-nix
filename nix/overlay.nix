@@ -30,6 +30,11 @@ let
       hash = "sha256-qdk4zwh2v6ytb2H88pVNS02XwIp8zT9VGwuHm+0mxzM=";
       frontendHash = "sha256-MasJOAjxp2Ex7m9nw2gozCbfE5cTWGE5yQHsqwxl8NM=";
     }
+    {
+      name = "catalog-search-document-skips-empty-fields.patch";
+      url = "https://github.com/FreedomVeiculosEletricos/KiCAD-Prism/commit/65dfe7066933e07c32ebc4bd428a434070ff551b.patch";
+      hash = "sha256-/HvYkpID+uvIpcr+QD078ViShYBy78DhT1bA1JMjNxw=";
+    }
   ];
 
   upstreamPatches = map (fix: final.fetchpatch { inherit (fix) hash name url; }) pendingUpstreamFixes;
@@ -41,7 +46,7 @@ let
       relative = "frontend";
       hash = fix.frontendHash;
     }
-  ) pendingUpstreamFixes;
+  ) (lib.filter (fix: fix ? frontendHash) pendingUpstreamFixes);
 in
 {
   pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
