@@ -2,6 +2,7 @@
 # and the input is pinned by revision anyway, so everything rebuilds together.
 {
   lib,
+  ecad-viewer,
   lastModifiedDate,
   ref,
   src,
@@ -11,8 +12,6 @@ let
 
   day = builtins.substring 0 8 lastModifiedDate;
 
-  manifest = lib.importJSON (src + "/frontend/public/ecad-viewer.manifest.json");
-
   version =
     if release then
       lib.removePrefix "v" ref
@@ -20,14 +19,7 @@ let
       "0-unstable-${builtins.substring 0 4 day}-${builtins.substring 4 2 day}-${builtins.substring 6 2 day}";
 in
 {
-  inherit release version;
-
-  ecad-viewer = builtins.fetchTree {
-    type = "github";
-    owner = "krishna-swaroop";
-    repo = "ecad-viewer";
-    rev = manifest.adapterCommit;
-  };
+  inherit ecad-viewer release version;
 
   requirements = src + "/requirements/runtime.in";
 

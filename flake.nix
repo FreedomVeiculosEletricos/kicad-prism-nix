@@ -35,6 +35,11 @@
       url = "github:krishna-swaroop/KiCAD-Prism/dev";
       flake = false;
     };
+
+    ecad-viewer = {
+      url = "github:krishna-swaroop/ecad-viewer/d99f29af40850aaa82aea9761e78f2c6784fe484";
+      flake = false;
+    };
   };
 
   outputs =
@@ -49,7 +54,7 @@
         src = inputs.kicad-prism;
         ref = upstreamRef;
         inherit (inputs.kicad-prism) lastModifiedDate;
-        inherit (inputs) pyproject-nix;
+        inherit (inputs) ecad-viewer pyproject-nix;
       };
     in
     inputs.blueprint {
