@@ -19,25 +19,7 @@ let
       ;
   };
 
-  pendingUpstreamFixes = [
-    {
-      name = "catalog-editable-component-name.patch";
-      url = "https://github.com/FreedomVeiculosEletricos/KiCAD-Prism/commit/c0c53ca0e3b64f0b6dc5704d9581e2e856abbdc0.patch";
-      hash = "sha256-bXaITr6w9Yb0wgyUk0xA0k5ZcKaFTWDj0N4AtKz6aGo=";
-      frontendHash = "sha256-ZhiLV0+1eZfgh2l8UtOQ+EKolimx43rvDOWjZ9MEOzs=";
-    }
-    {
-      name = "catalog-recreate-deleted-component.patch";
-      url = "https://github.com/FreedomVeiculosEletricos/KiCAD-Prism/commit/9f7d0c3cfd7dfe31c012b0bcfad8994a2a41e3cb.patch";
-      hash = "sha256-qdk4zwh2v6ytb2H88pVNS02XwIp8zT9VGwuHm+0mxzM=";
-      frontendHash = "sha256-MasJOAjxp2Ex7m9nw2gozCbfE5cTWGE5yQHsqwxl8NM=";
-    }
-    {
-      name = "catalog-search-document-skips-empty-fields.patch";
-      url = "https://github.com/FreedomVeiculosEletricos/KiCAD-Prism/commit/65dfe7066933e07c32ebc4bd428a434070ff551b.patch";
-      hash = "sha256-/HvYkpID+uvIpcr+QD078ViShYBy78DhT1bA1JMjNxw=";
-    }
-  ];
+  pendingUpstreamFixes = [ ];
 
   upstreamPatches = map (fix: final.fetchpatch { inherit (fix) hash name url; }) pendingUpstreamFixes;
 
