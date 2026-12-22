@@ -5,12 +5,14 @@
   geometer,
   git,
   git-lfs,
+  gnused,
   gnutar,
   kicad,
   kicad-prism-frontend,
   makeWrapper,
   nodejs,
   openssh,
+  postgresql_17,
   prism-kicad,
   pyproject-nix,
   python3,
@@ -139,9 +141,19 @@ python312Packages.buildPythonApplication {
     AUTH_ENABLED=false \
       ${python.interpreter} ${installCheckScript} > /dev/null
 
+    export PGDATA=$TMPDIR/pgdata PGHOST=$TMPDIR/pgsock
+    mkdir -p $PGHOST
+    ${postgresql_17}/bin/initdb -U postgres --auth=trust > /dev/null
+    ${postgresql_17}/bin/pg_ctl -w -o "-c listen_addresses= -k $PGHOST" -l $TMPDIR/postgres.log start > /dev/null
+    ${postgresql_17}/bin/createdb -U postgres kicad_prism_test
+    ${postgresql_17}/bin/createdb -U postgres kicad_prism_catalog_test
+    pgserver="postgresql://postgres@$(printf %s "$PGHOST" | sed 's#/#%2F#g')"
+
     (
       cd backend
-      PATH=${toolchainPath} \
+      PRISM_DATABASE_URL="$pgserver/kicad_prism_test" \
+      TEST_POSTGRES_URL="$pgserver/kicad_prism_catalog_test" \
+      PATH=${toolchainPath}:${lib.makeBinPath [ gnused ]} \
       PYTHONPATH="${makePythonPath (dependencies ++ testDependencies)}" \
       AUTH_ENABLED=false \
       DEV_GUEST_ROLE=admin \
@@ -153,6 +165,8 @@ python312Packages.buildPythonApplication {
           --deselect tests/test_job_outcomes.py::ReleaseBuildOutcomeTests::test_a_cancel_that_kills_the_runner_settles_the_build_as_cancelled \
           --deselect tests/test_job_outcomes.py::ReleaseBuildOutcomeTests::test_a_crashed_runner_settles_the_build_as_failed
     )
+
+    ${postgresql_17}/bin/pg_ctl -w stop > /dev/null
 
     runHook postInstallCheck
   '';
