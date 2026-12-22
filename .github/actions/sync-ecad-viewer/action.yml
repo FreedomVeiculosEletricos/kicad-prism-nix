@@ -1,0 +1,20 @@
+name: Sync the ecad-viewer input
+description: Pins the ecad-viewer input at the adapter commit that the locked kicad-prism's manifest names.
+
+runs:
+  using: composite
+  steps:
+    - name: Pin ecad-viewer at the manifest's adapter commit
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        src=$(nix flake archive --json | jq -r '.inputs["kicad-prism"].path')
+        commit=$(jq -r .adapterCommit "$src/frontend/public/ecad-viewer.manifest.json")
+
+        sed -i -E \
+          "s#(url = \"github:krishna-swaroop/ecad-viewer)[^\"]*(\";)#\1/${commit}\2#" \
+          flake.nix
+        grep -F "github:krishna-swaroop/ecad-viewer/${commit}" flake.nix
+
+        nix flake update ecad-viewer

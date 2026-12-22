@@ -1,4 +1,5 @@
 {
+  ecad-viewer,
   lastModifiedDate,
   pyproject-nix,
   ref,
@@ -10,6 +11,7 @@ let
 
   sources = import ./sources.nix {
     inherit
+      ecad-viewer
       lastModifiedDate
       lib
       ref

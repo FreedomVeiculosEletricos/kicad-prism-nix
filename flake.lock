@@ -21,6 +21,23 @@
         "type": "github"
       }
     },
+    "ecad-viewer": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796944027,
+        "narHash": "sha256-sHP7WyMijsr74diPpp93zs4nl/vkrRCjVTlRXSa5h5k=",
+        "owner": "krishna-swaroop",
+        "repo": "ecad-viewer",
+        "rev": "d99f29af40850aaa82aea9761e78f2c6784fe484",
+        "type": "github"
+      },
+      "original": {
+        "owner": "krishna-swaroop",
+        "repo": "ecad-viewer",
+        "rev": "d99f29af40850aaa82aea9761e78f2c6784fe484",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -159,6 +176,7 @@
     "root": {
       "inputs": {
         "blueprint": "blueprint",
+        "ecad-viewer": "ecad-viewer",
         "kicad-prism": "kicad-prism",
         "nixpkgs": "nixpkgs",
         "pedantix": "pedantix",
