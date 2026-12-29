@@ -1,7 +1,6 @@
 {
   lib,
   buildNpmPackage,
-  fetchpatch,
   importNpmLock,
   sources,
 }:
@@ -17,15 +16,6 @@ buildNpmPackage (finalAttrs: {
   }";
 
   src = sources.ecad-viewer;
-
-  patches = [
-    # https://github.com/krishna-swaroop/ecad-viewer/pull/85
-    (fetchpatch {
-      name = "draw-footprint-property-text.patch";
-      url = "https://github.com/krishna-swaroop/ecad-viewer/commit/5ab955709d6066ba9cd6e1414972899fd3395cf0.patch";
-      hash = "sha256-s9Wap+g8b6Sjh9m+7aVzJPkRnTqBJkhG9UTGWOVFbak=";
-    })
-  ];
 
   npmDeps = importNpmLock {
     npmRoot = finalAttrs.src;

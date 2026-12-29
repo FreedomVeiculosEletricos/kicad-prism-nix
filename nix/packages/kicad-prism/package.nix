@@ -87,6 +87,17 @@ let
             raise SystemExit(f"{tool} is not on PATH; the wrapper did not take")
         print(found)
   '';
+
+  unpinLibraries = writeText "unpin-libraries.py" ''
+
+
+    @pytest.fixture(autouse=True)
+    def _unpin_libraries():
+        from app.services import kicad_libraries
+
+        yield
+        kicad_libraries.unpin()
+  '';
 in
 python312Packages.buildPythonApplication {
   pname = "kicad-prism";
@@ -128,6 +139,16 @@ python312Packages.buildPythonApplication {
     # Binds a loopback socket, which the sandbox has none of. -f because
     # upstream releases older than the test itself do not carry the file.
     rm -f backend/tests/test_gzip_middleware.py
+
+    # Tests write scripts that the sandbox, without /usr/bin/env, cannot run.
+    find backend/tests -name '*.py' -exec \
+      sed -i 's|#!/usr/bin/env python3|#!${python.interpreter}|' {} +
+
+    # A test that runs a job in-process leaves the libraries it pinned to the
+    # tests after it. Upstream's CI splits the suite and does not see it.
+    if [ -e backend/app/services/kicad_libraries.py ]; then
+      cat ${unpinLibraries} >> backend/tests/conftest.py
+    fi
   '';
   installCheckPhase = ''
     runHook preInstallCheck

@@ -37,7 +37,7 @@
     };
 
     ecad-viewer = {
-      url = "github:krishna-swaroop/ecad-viewer/d99f29af40850aaa82aea9761e78f2c6784fe484";
+      url = "github:krishna-swaroop/ecad-viewer/ce5808cf37d8977e494b7df29797fc90e84b6162";
       flake = false;
     };
   };
