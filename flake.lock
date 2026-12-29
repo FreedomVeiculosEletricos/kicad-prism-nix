@@ -24,17 +24,17 @@
     "ecad-viewer": {
       "flake": false,
       "locked": {
-        "lastModified": 1796944027,
-        "narHash": "sha256-sHP7WyMijsr74diPpp93zs4nl/vkrRCjVTlRXSa5h5k=",
+        "lastModified": 1798282891,
+        "narHash": "sha256-31A+OEe4CC7aTr18kagaH94TQ3u4LlbW3Ip/wgBPPCM=",
         "owner": "krishna-swaroop",
         "repo": "ecad-viewer",
-        "rev": "d99f29af40850aaa82aea9761e78f2c6784fe484",
+        "rev": "ce5808cf37d8977e494b7df29797fc90e84b6162",
         "type": "github"
       },
       "original": {
         "owner": "krishna-swaroop",
         "repo": "ecad-viewer",
-        "rev": "d99f29af40850aaa82aea9761e78f2c6784fe484",
+        "rev": "ce5808cf37d8977e494b7df29797fc90e84b6162",
         "type": "github"
       }
     },
@@ -100,11 +100,11 @@
     "kicad-prism": {
       "flake": false,
       "locked": {
-        "lastModified": 1797891353,
-        "narHash": "sha256-0TvPOToetvbqQzb2108o+82FbA4HwOAuUF+lJTraS24=",
+        "lastModified": 1798283426,
+        "narHash": "sha256-eibeeJcU5DnXeKYaAO9yQnCYlDHDap0ZahlpP4JKscQ=",
         "owner": "krishna-swaroop",
         "repo": "KiCAD-Prism",
-        "rev": "f9bac51eb290b24987b24af93e94ac34278acc04",
+        "rev": "a9a480a85abfa9a91e2ef1c6bdb5c364d83de073",
         "type": "github"
       },
       "original": {
